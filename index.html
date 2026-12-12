@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Hooky: Deep Dive!</title>
+  <meta name="description" content="Game memancing arcade 3D satu jari. Selam, tangkap ikan legendaris, jadi raja pancing!">
+  <meta name="theme-color" content="#07111e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://www.youtube.com/game_api/v1" async onerror="void 0"></script>
+  <script type="importmap">
+    { "imports": { "three": "./js/vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+<div id="game-container">
+  <canvas id="gameCanvas"></canvas>
+  <div id="fx-layer"></div>
+
+  <div id="hud">
+    <div class="hud-top">
+      <div class="pill">💰 <span id="coin-display" class="coin-val">0</span></div>
+      <div class="hud-right-group">
+        <div class="pill combo-pill" id="combo-badge">🔥 ×1</div>
+        <div class="pill">📏 <span id="depth-display">0m</span></div>
+        <button type="button" class="pill mute-btn" id="mute-btn" aria-label="Suara">🔊</button>
+      </div>
+    </div>
+    <div class="hud-meta">
+      <div class="meta-env" id="env-display"></div>
+      <div class="meta-bounty" id="bounty-display"></div>
+    </div>
+    <div id="dive-bars">
+      <div class="bar-track"><div class="bar-fill" id="energy-fill"></div><div class="bar-text" id="energy-label">STAMINA 100%</div></div>
+      <div class="bar-track"><div class="bar-fill" id="capacity-fill"></div><div class="bar-text" id="capacity-label">TANGKAPAN 0 / 4</div></div>
+    </div>
+  </div>
+
+  <div id="cast-prompt">
+    <div class="prompt-title" id="cast-title">TAP UNTUK LEMPAR</div>
+    <div class="prompt-sub">Bidik zona hijau sempit untuk Super Dive</div>
+    <div class="prompt-env" id="cast-env"></div>
+  </div>
+
+  <div id="cast-energy" class="pill cast-energy">
+    <span id="ce-icons"></span><span id="ce-timer" class="ce-timer"></span>
+  </div>
+  <div id="aim-bar"><div id="aim-zone"></div><div id="aim-needle"></div></div>
+  <div id="toast"></div>
+
+  <div id="menu-ui">
+    <div class="tab-row">
+      <button type="button" class="tab-btn active" data-tab="upgrades">Upgrade</button>
+      <button type="button" class="tab-btn" data-tab="hooks">Kail</button>
+      <button type="button" class="tab-btn" data-tab="maps">Lokasi</button>
+      <button type="button" class="tab-btn" data-tab="missions">Misi<span class="dot" id="mission-dot"></span></button>
+      <button type="button" class="tab-btn" data-tab="fishdex">Koleksi</button>
+    </div>
+    <div class="panel-content" id="panel-content"></div>
+  </div>
+
+  <div class="modal" id="summary-modal">
+    <h2>HASIL TANGKAPAN</h2>
+    <div class="summary-list" id="summary-list"></div>
+    <div id="summary-extra" class="muted-line"></div>
+    <div id="bounty-bonus-note" class="ok-line" style="display:none"></div>
+    <div class="total-line">Total: <span id="summary-total" class="coin-val">+0</span></div>
+    <button type="button" class="collect-btn" id="collect-btn">AMBIL KOIN</button>
+  </div>
+
+  <div class="modal" id="login-modal">
+    <h2>🎁 Hadiah Harian</h2>
+    <div class="muted-line" id="login-sub"></div>
+    <div id="login-grid"></div>
+    <button type="button" class="collect-btn" id="login-claim">KLAIM</button>
+  </div>
+
+  <div class="modal" id="empty-modal">
+    <h2>🎣 Energi Pancing Habis</h2>
+    <div class="muted-line" id="empty-sub"></div>
+    <button type="button" class="collect-btn" id="empty-close">OK</button>
+  </div>
+
+  <div id="boss-alert">⚠️ BOSS MUNCUL!</div>
+
+  <div id="loading">
+    <div class="load-title">Hooky: Deep Dive!</div>
+    <div class="load-bar"><div id="load-fill"></div></div>
+    <div class="load-sub" id="load-sub">Memuat dunia 3D…</div>
+  </div>
+  <div id="install-bar" style="display:none"><span>Pasang game ke layar utama?</span><button id="install-btn" type="button">Pasang</button><button id="install-x" type="button" aria-label="Tutup">✕</button></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
