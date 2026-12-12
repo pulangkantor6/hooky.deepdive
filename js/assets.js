@@ -21,7 +21,6 @@ export const ASSET_PATHS = {
   hooks: Object.fromEntries(HOOKS.map(h => [h.id, `${ASSET_ROOT}models/hooks/${h.id}.glb`])),
   props: {
     boat: `${ASSET_ROOT}models/props/boat.glb`,
-    rod: `${ASSET_ROOT}models/props/rod.glb`,
     oxygen: `${ASSET_ROOT}models/props/oxygen.glb`,
     chest: `${ASSET_ROOT}models/props/chest.glb`,
     coin: `${ASSET_ROOT}models/props/coin.glb`,

@@ -1,5 +1,6 @@
 // Lapisan render 3D (three.js): kamera, latar, lampu, partikel, air.
 import * as THREE from './vendor/three.module.js';
+import { ASSET_PATHS } from './assets.js';
 
 export const DS = 0.22;          // unit dunia per meter
 export const LANE = 3.0;         // setengah lebar jalur (unit)
@@ -38,6 +39,14 @@ export function createScene(canvas, container) {
   const seabed = new THREE.Group(); scene.add(seabed);
   const floorMat = new THREE.MeshStandardMaterial({ color: 0x3b3a30, roughness: 1, flatShading: true });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 30, 20, 10), floorMat); floor.rotation.x = -Math.PI / 2; seabed.add(floor);
+  // Tekstur pasir & caustics (opsional; bila file hilang, warna polos tetap dipakai)
+  const texLoader = new THREE.TextureLoader();
+  const causticsMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false });
+  const caustics = new THREE.Mesh(floor.geometry, causticsMat); caustics.rotation.x = -Math.PI / 2; caustics.position.y = 0.03; seabed.add(caustics);
+  let causticsTex = null;
+  const prep = (t, rx, ry, srgb) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  texLoader.load(ASSET_PATHS.textures.seabed, t => { floorMat.map = prep(t, 6, 3, true); floorMat.needsUpdate = true; }, undefined, () => {});
+  texLoader.load(ASSET_PATHS.textures.caustics, t => { causticsTex = causticsMat.map = prep(t, 5, 3, true); causticsMat.needsUpdate = true; }, undefined, () => {});
   for (let i = 0; i < 18; i++) {
     const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.5 + Math.random() * 1.0, 0), floorMat);
     r.position.set((Math.random() - 0.5) * 16, 0.2, -3 + Math.random() * 5); r.rotation.set(Math.random() * 3, Math.random() * 3, 0); seabed.add(r);
@@ -109,7 +118,7 @@ export function createScene(canvas, container) {
       sun.color.set(time.sun); sun.intensity = time.sunI;
       rain.p.visible = weatherId === 'rain'; snow.p.visible = weatherId === 'cold';
       surfMat.color.set(map.topColor);
-      floorMat.color.set(mix(map.bottomColor, 0x8a7a55, 0.25));
+      floorMat.color.set(mix(map.bottomColor, 0xd8d0b8, 0.5));
       seedFall(rain, 12, 0, -12, -1.2); seedFall(snow, 12, 0, -1.6, 0.2);
     },
     setMaxDepth(d) {
@@ -160,6 +169,7 @@ export function createScene(canvas, container) {
         a.setY(i, Math.sin(x * 0.7 + t * 1.6) * 0.07 * (weather === 'rain' ? 2.2 : 1) + Math.cos(z * 0.9 + t * 1.2) * 0.05);
       }
       a.needsUpdate = true; surfGeo.computeVertexNormals();
+      if (causticsTex) { causticsTex.offset.set(t * 0.012, t * 0.008); }
       stepFall(rain, dt, fxCenter, 9); stepFall(snow, dt, fxCenter, 9);
       bubbles.p.visible = diving;
       if (diving) stepFall(bubbles, dt, fxCenter, 9);

@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>Export model GLB</title>
+<script type="importmap">{ "imports": { "three": "../js/vendor/three.module.js" } }</script>
+<script type="module">
+// Mengekspor semua model prosedural (js/models.js) menjadi file .glb.
+// Dipakai oleh tools/build-assets.js, atau buka manual & klik "unduh".
+import * as THREE from '../js/vendor/three.module.js';
+import { GLTFExporter } from '../js/vendor/jsm/exporters/GLTFExporter.js';
+import { MAPS, HOOKS } from '../js/data.js';
+import { buildFish, buildHook, buildOxygen, buildHazard, buildChest, buildCoin, buildBoat } from '../js/models.js';
+
+const jobs = {};
+for (const m of MAPS) {
+  for (const f of [...m.fishPool, m.boss]) jobs['fish/' + f.id] = () => buildFish(f, 1);
+  for (const h of m.hazards) jobs['props/' + h.id] = () => buildHazard(h, false);
+}
+for (const h of HOOKS) jobs['hooks/' + h.id] = () => buildHook(h.color);
+jobs['props/oxygen'] = buildOxygen; jobs['props/chest'] = buildChest; jobs['props/coin'] = buildCoin; jobs['props/boat'] = buildBoat;
+jobs['props/ice'] = () => buildHazard(MAPS[0].hazards[0], true);
+
+function toB64(buf) { let s = '', a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); }
+window.exportAll = async () => {
+  const out = {}, ex = new GLTFExporter();
+  for (const [key, make] of Object.entries(jobs)) {
+    const obj = make(); const root = new THREE.Group(); root.name = key.split('/')[1]; root.add(obj);
+    const buf = await ex.parseAsync(root, { binary: true });
+    out[key] = toB64(buf);
+  }
+  return out;
+};
+window.ready = true;
+</script>

@@ -1,6 +1,6 @@
 // Titik masuk: muat save, aset, inisialisasi game, PWA.
 import { loadGame, state, saveNow, saveGame, isYT, rollDaily, tickEnergy } from './state.js';
-import { applyMuted, toggleMute, isMuted, bindYouTube, setPausedFlag, initAudio } from './audio.js';
+import { applyMuted, toggleMute, isMuted, bindYouTube, setPausedFlag, initAudio, startBgm } from './audio.js';
 import { preloadAll } from './assets.js';
 import { setModels } from './entities.js';
 import * as ui from './ui.js';
@@ -35,10 +35,11 @@ async function boot() {
   $('mute-btn').addEventListener('click', e => { e.stopPropagation(); ui.setMuteIcon(toggleMute(), isYT()); });
 
   bindYouTube(() => { G.paused = true; setPausedFlag(true); }, () => { G.paused = false; resetClock(); });
-  addEventListener('pointerdown', initAudio, { once: true });
+  addEventListener('pointerdown', () => { initAudio(); startBgm(); }, { once: true });
+  addEventListener('keydown', () => { initAudio(); startBgm(); }, { once: true });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) saveNow();
-    else { resetClock(); tickEnergy(true); rollDaily(); ui.updateCastEnergy(); ui.updateHUD(0); }
+    if (document.hidden) { saveNow(); setPausedFlag(true); startBgm(); }
+    else { setPausedFlag(false); startBgm(); resetClock(); tickEnergy(true); rollDaily(); ui.updateCastEnergy(); ui.updateHUD(0); }
   });
   addEventListener('pagehide', saveNow);
 

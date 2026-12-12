@@ -1,6 +1,7 @@
 // Audio sintesis (tanpa file) + integrasi YouTube Playables.
 // Path aset audio opsional: assets/audio/<nama>.mp3 (lihat js/assets.js)
 import { isYT, state, saveGame } from './state.js';
+import { ASSET_PATHS } from './assets.js';
 
 let allowed = true, paused = false, ctx = null, muted = false;
 export const setPausedFlag = v => { paused = v; };
@@ -39,10 +40,22 @@ export const SFX = {
   deny: () => tone(200, 'square', 0.15, 0.07, 120)
 };
 
+let bgm = null;
+function syncBgm() {
+  if (!bgm) return;
+  if (canPlay()) bgm.play().catch(() => {}); else bgm.pause();
+}
+/** Musik latar (assets/audio/bgm.mp3). Dipanggil setelah interaksi pertama. */
+export function startBgm() {
+  if (bgm) { syncBgm(); return; }
+  try { bgm = new Audio(ASSET_PATHS.audio.bgm); bgm.loop = true; bgm.volume = 0.35; bgm.addEventListener('error', () => { bgm = null; }); } catch (e) { bgm = null; return; }
+  syncBgm();
+}
+
 export function toggleMute() {
   muted = !muted; state.muted = muted;
   if (muted && ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); else initAudio();
-  saveGame();
+  syncBgm(); saveGame();
   return muted;
 }
 export function applyMuted(v) { muted = Boolean(v); }
@@ -54,11 +67,11 @@ export function bindYouTube(onPause, onResume) {
   try {
     allowed = window.ytgame.system.isAudioEnabled();
     window.ytgame.system.onAudioEnabledChange(en => {
-      allowed = en;
+      allowed = en; setTimeout(syncBgm, 0);
       if (!en && ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
       if (en) initAudio();
     });
-    window.ytgame.system.onPause(() => { paused = true; onPause && onPause(); });
-    window.ytgame.system.onResume(() => { paused = false; onResume && onResume(); });
+    window.ytgame.system.onPause(() => { paused = true; syncBgm(); onPause && onPause(); });
+    window.ytgame.system.onResume(() => { paused = false; syncBgm(); onResume && onResume(); });
   } catch (e) {}
 }

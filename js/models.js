@@ -78,7 +78,6 @@ export function buildFish(def, s) {
       tail.position.x = -0.9 * s; tail.add(rz(part(geo.cone, dark, 0.55 * s, 0.7 * s, 0.1 * s, -0.25 * s, 0, 0), -Math.PI / 2));
       eyes(g, s, 0.55);
   }
-  if (def.glow) { const l = new THREE.PointLight(c, 1.2, s * 7); g.add(l); }
   g.userData.tail = tail;
   return g;
 }
