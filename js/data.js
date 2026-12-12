@@ -4,7 +4,7 @@ export const COND_ICON = { night: '🌙', rain: '🌧️', cold: '❄️' };
 
 export const CFG = {
   baseReel: 42,
-  fullReelMult: 2.5,      // kail penuh -> naik 2,5x lebih cepat
+  fullReelMult: 4.5,      // kail penuh -> naik 2,5x lebih cepat
   baseDive: 38,
   perfectWindow: 0.09,
   perfectInvuln: 1.5,
